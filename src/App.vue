@@ -24,7 +24,7 @@ import Home from './components/Home.vue';
     </header>
 
     <main class="game-main">
-      <Login/>
+      <!-- <Login/> -->
       <Home/>
       <!-- <Register /> -->
     </main>
