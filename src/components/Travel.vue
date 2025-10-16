@@ -26,8 +26,10 @@
 </template>
 
 
-<script setup>
-// Không cần JS
+<script>
+export default {
+  name: "travel"
+}
 </script>
 
 <style scoped>

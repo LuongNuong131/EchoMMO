@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import Login from './components/Login.vue'
-import Register from './components/Register.vue';
-import Home from './components/Home.vue';
 import './assets/header_footer.css';
-import Travel from './components/Travel.vue';
 
 const isLoggedIn = ref(false);
 
@@ -18,88 +14,111 @@ function login() {
 </script>
 
 <template>
-  <div class="container-fluid p-0">
+  <div class="container-fluid p-0 bg-dark text-light min-vh-100">
     <div class="row g-0">
-      <!-- Sidebar (20%) -->
-      <div class="col-md-2 bg-light p-3 d-flex flex-column align-items-center">
-        <div class="sidebar-logo mb-4">
-          <img src="#" alt="Sidebar Logo" class="img-fluid" style="height: 80px; width: 100px;" />
+      <!-- Sidebar -->
+      <aside
+        class="col-md-2 bg-black border-end border-secondary p-3 shadow-sm d-flex flex-column align-items-center vh-100">
+        <div class="mb-4">
+          <img src="#" alt="Logo" class="img-fluid rounded shadow-sm bg-white" style="height: 80px; width: 100px;" />
         </div>
 
-        <!-- Main Menu -->
-        <div class="w-100">
-          <h5 class="text-center fw-bold">Main</h5>
-          <ul class="nav flex-column text-start">
-            <li class="nav-item"><a href="#" class="nav-link text-dark">🏠 Home</a></li>
-            <li class="nav-item"><a href="#" class="nav-link text-dark">🗺️ Map</a></li>
-            <li class="nav-item"><a href="#" class="nav-link text-dark">⚡ Ennertry</a></li>
-            <li class="nav-item"><a href="#" class="nav-link text-dark">⚔️ Battle</a></li>
-            <li class="nav-item"><a href="#" class="nav-link text-dark">📝 Quest</a></li>
-          </ul>
-        </div>
+        <h5 class="fw-bold text-light mb-3">Main</h5>
+        <ul class="nav flex-column w-100">
+          <!-- Dùng router-link thay cho href -->
+          <li class="nav-item">
+            <router-link to="/" class="nav-link text-light fw-semibold">🏠 Home</router-link>
+          </li>
+          <li class="nav-item">
+            <router-link to="/travel" class="nav-link text-light fw-semibold">🗺️ Travel</router-link>
+          </li>
+          <li class="nav-item">
+            <router-link to="/store" class="nav-link text-light fw-semibold">🏪 Store</router-link>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link text-light fw-semibold">⚡ Energy</a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link text-light fw-semibold">⚔️ Battle</a>
+          </li>
+        </ul>
 
-        <!-- Optional: Other Section -->
-        <div class="w-100 mt-4">
-          <h6 class="text-center fw-bold">Others</h6>
-          <ul class="nav flex-column text-start">
-            <li class="nav-item"><a href="#" class="nav-link text-dark">Settings</a></li>
-            <li class="nav-item"><a href="#" class="nav-link text-dark" @click="logout">Logout</a></li>
-          </ul>
-        </div>
-      </div>
+        <hr class="w-100 border-secondary my-3" />
 
-      <!-- Nội dung chính + navbar (80%) -->
-      <div class="col-md-10">
+        <!-- Others -->
+        <h6 class="fw-bold text-secondary">Others</h6>
+        <ul class="nav flex-column w-100">
+          <!-- Nếu CHƯA đăng nhập -->
+          <template v-if="!isLoggedIn">
+            <li class="nav-item">
+              <router-link to="/login" class="nav-link text-light">🔑 Login</router-link>
+            </li>
+            <li class="nav-item">
+              <router-link to="/register" class="nav-link text-light">📝 Register</router-link>
+            </li>
+          </template>
+
+          <!-- Nếu ĐÃ đăng nhập -->
+          <template v-else>
+            <li class="nav-item">
+              <a href="#" class="nav-link text-danger" @click="logout">🚪 Logout</a>
+            </li>
+          </template>
+        </ul>
+
+      </aside>
+
+      <!-- Main Content -->
+      <div class="col-md-10 d-flex flex-column min-vh-100 bg-dark">
         <!-- Navbar -->
-        <nav class="navbar navbar-expand-lg bg-dark shadow border-bottom border-primary px-3">
+        <nav class="navbar navbar-expand-lg bg-secondary text-white shadow px-3">
           <div class="container-fluid">
-            <!-- Logo -->
-            <a class="navbar-brand text-white fw-bold" href="#">EchoMMO</a>
-
-            <!-- Nút toggle cho mobile -->
+            <a class="navbar-brand fw-bold text-white" href="#">EchoMMO</a>
             <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse"
               data-bs-target="#navbarContent">
               <span class="navbar-toggler-icon"></span>
             </button>
 
-            <!-- Nội dung navbar -->
             <div class="collapse navbar-collapse" id="navbarContent">
-              <!-- Menu trái -->
               <ul class="navbar-nav me-auto mb-2 mb-lg-0 d-flex gap-3">
-                <li class="nav-item"><a class="nav-link text-white fw-bold" href="#">Travel</a></li>
-                <li class="nav-item"><a class="nav-link text-white fw-bold" href="#">Store</a></li>
+                <li class="nav-item"><router-link to="/travel" class="nav-link text-white fw-bold">Travel</router-link>
+                </li>
+                <li class="nav-item"><router-link to="/store" class="nav-link text-white fw-bold">Store</router-link>
+                </li>
                 <li class="nav-item"><a class="nav-link text-white fw-bold" href="#">Support</a></li>
                 <li class="nav-item"><a class="nav-link text-white fw-bold" href="#">Community</a></li>
               </ul>
 
-              <!-- Thanh tìm kiếm và biểu tượng bên phải -->
               <div class="d-flex align-items-center gap-2">
-                <input class="form-control form-control-sm me-2" type="search" placeholder="Search"
-                  style="max-width: 200px;" />
-                <button class="btn btn-sm btn-outline-light">👥</button>
-                <button class="btn btn-sm btn-outline-light">💬</button>
-                <button class="btn btn-sm btn-outline-light">🔔</button>
-                <img src="/img/avatasimplemmo.jpg" class="rounded-circle" style="height: 32px;" alt="Avatar" />
+                <input class="form-control form-control-sm bg-dark text-light border-light" type="search"
+                  placeholder="Search" style="max-width: 200px;" />
+                <button class="btn btn-outline-light btn-sm">👥</button>
+                <button class="btn btn-outline-light btn-sm">💬</button>
+                <button class="btn btn-outline-light btn-sm">🔔</button>
+                <img src="/img/avatasimplemmo.jpg" class="rounded-circle border" style="height: 36px;" alt="Avatar" />
               </div>
             </div>
           </div>
         </nav>
 
-
-        <!-- Main Content -->
-        <main class="p-3">
-          <Travel/>
-          <!-- <Login /> -->
-          <!-- <Home /> -->
-          <!-- <Register /> -->
+        <!-- Nội dung chính -->
+        <main class="p-3 flex-grow-1 text-light">
+          <!-- 👇 Đây là nơi các trang (Home, Travel, Store...) sẽ hiển thị -->
+          <router-view />
         </main>
 
-        <footer class="text-center py-2 bg-light">
-          <p>© 2025 My 2D Game. All rights reserved.</p>
+        <!-- Footer -->
+        <footer class="text-center py-3 bg-black border-top border-secondary">
+          <small class="text-muted">© 2025 My 2D Game. All rights reserved.</small>
         </footer>
       </div>
     </div>
   </div>
 </template>
 
-<style></style>
+<style scoped>
+.nav-link:hover {
+  background-color: #1a1a1a;
+  border-radius: 6px;
+}
+</style>

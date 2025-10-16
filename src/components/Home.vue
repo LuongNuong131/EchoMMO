@@ -4,8 +4,10 @@
   </div>
 </template>
 
-<script setup>
-// Không cần JS cho phần này
+<script>
+export default {
+  name: "Home"
+}
 </script>
 
 <style scoped>
