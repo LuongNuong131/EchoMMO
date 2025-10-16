@@ -1,0 +1,134 @@
+.app-container {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.sidebar {
+  width: 250px;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  transition: width 0.3s ease;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 2px 0 5px rgb(0 0 0 / 0.1);
+  padding: 1rem 0;
+}
+
+.sidebar.collapsed {
+  width: 0;
+  padding: 0 !important;
+}
+
+.sidebar.collapsed .nav-link,
+.sidebar.collapsed .sidebar-logo,
+.sidebar.collapsed h5,
+.sidebar.collapsed h6 {
+  display: none;
+}
+
+.main-content {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: margin-left 0.3s ease;
+}
+
+.navbar {
+  border-bottom: 3px solid #3b82f6;
+  background-color: #1e3a8a !important;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.navbar-brand {
+  color: #e0f2fe !important;
+  user-select: none;
+}
+
+.navbar-nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.nav-link {
+  color: #e0f2fe !important;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
+  color: #a5d8ff !important;
+}
+
+/* Hiệu ứng nhảy cho text menu khi active */
+@keyframes jump {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+  70% {
+    transform: translateY(-7px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.jump {
+  animation: jump 0.5s ease;
+}
+
+/* Sidebar menu text style */
+.sidebar .nav-link {
+  color: #212529;
+  font-weight: 500;
+  padding-left: 1.2rem;
+  transition: color 0.3s ease;
+  user-select: none;
+}
+
+.sidebar .nav-link:hover {
+  color: #3b82f6;
+  text-decoration: underline;
+}
+
+/* Active menu item nhảy */
+.sidebar .nav-link.jump {
+  color: #2563eb;
+  font-weight: 700;
+  animation: jump 0.5s ease;
+}
+
+/* Sidebar logo */
+.sidebar-logo img {
+  display: block;
+  margin: 0 auto;
+  height: 80px;
+  width: 100px;
+  object-fit: contain;
+}
+
+/* Avatar trong navbar */
+img.rounded-circle {
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+img.rounded-circle:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
