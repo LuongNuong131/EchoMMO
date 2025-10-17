@@ -1,294 +1,159 @@
 <template>
-  <div class="container">
-    <!-- Phần hiển thị sản phẩm (7 phần) -->
-    <section class="products">
-      <div class="products-header">
-        <h2>Sản phẩm ({{ filteredProducts.length }})</h2>
-        <div class="sort">
-          <label>
-            Sắp xếp:
-            <select v-model="sortBy">
-              <option value="">Mặc định</option>
-              <option value="price-asc">Giá: thấp → cao</option>
-              <option value="price-desc">Giá: cao → thấp</option>
-              <option value="name-asc">Tên A → Z</option>
-            </select>
-          </label>
+  <div class="p-4">
+    <!-- Tabs -->
+    <nav class="flex items-center space-x-4 mb-6">
+      <button 
+        @click="activeTab = 'market'" 
+        :class="activeTab === 'market' ? 'tab-active' : 'tab-inactive'"
+      >
+        MARKET
+      </button>
+      <button 
+        @click="activeTab = 'trade'" 
+        :class="activeTab === 'trade' ? 'tab-active' : 'tab-inactive'"
+      >
+        TRADE
+      </button>
+    </nav>
+
+    <!-- MARKET Tab -->
+    <div v-if="activeTab === 'market'">
+      <!-- Filter Form -->
+      <form @submit.prevent="applyFilter" class="mb-6 p-4 border rounded bg-gray-800 flex flex-col md:flex-row md:items-end md:space-x-4 gap-4">
+        <!-- Search -->
+        <div class="flex-1">
+          <label class="block mb-1 text-gray-300 text-sm">Search Item</label>
+          <input type="text" v-model="filterForm.search" placeholder="Enter item name..." class="w-full p-2 rounded border border-gray-600 bg-gray-900 text-white"/>
+        </div>
+
+        <!-- Type Filter -->
+        <div>
+          <label class="block mb-1 text-gray-300 text-sm">Type</label>
+          <select v-model="filterForm.type" class="p-2 rounded border border-gray-600 bg-gray-900 text-white">
+            <option value="">All</option>
+            <option value="weapon">Weapon</option>
+            <option value="armor">Armor</option>
+            <option value="accessory">Accessory</option>
+          </select>
+        </div>
+
+        <!-- Max Price -->
+        <div>
+          <label class="block mb-1 text-gray-300 text-sm">Max Price</label>
+          <input type="number" v-model.number="filterForm.maxPrice" placeholder="Any" class="p-2 rounded border border-gray-600 bg-gray-900 text-white w-24"/>
+        </div>
+
+        <!-- Submit -->
+        <div>
+          <button type="submit" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 rounded text-white font-medium">Filter</button>
+        </div>
+      </form>
+
+      <!-- Product Grid -->
+      <div class="grid">
+        <div v-for="item in filteredItems" :key="item.id" class="product-card" :class="item.type">
+          <div class="badge">{{ item.rarity }}</div>
+          <img :src="item.image" alt="" class="product-img"/>
+          <h3>{{ item.name }}</h3>
+          <p>Type: {{ item.type }}</p>
+          <p>Price: {{ item.price }} gold</p>
         </div>
       </div>
+    </div>
 
-      <div class="product-grid">
-        <article v-for="p in filteredProducts" :key="p.id" class="product-card">
-          <div class="thumb">
-            <img :src="p.image" :alt="p.name" />
-          </div>
-          <div class="info">
-            <h3 class="name">{{ p.name }}</h3>
-            <p class="category">{{ p.category }}</p>
-            <p class="price">{{ formatPrice(p.price) }}</p>
-            <button class="btn">Thêm vào giỏ</button>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Sidebar lọc / tìm kiếm (3 phần) -->
-    <aside class="sidebar">
-      <!-- Phần 1: Tìm kiếm -->
-      <div class="side-block">
-        <h4>Tìm kiếm</h4>
-        <input
-          v-model="q"
-          type="text"
-          placeholder="Tìm theo tên..."
-          @input="page = 1"
-        />
-      </div>
-
-      <!-- Phần 2: Lọc theo danh mục -->
-      <div class="side-block">
-        <h4>Danh mục</h4>
-        <div class="categories">
-          <label v-for="c in categories" :key="c">
-            <input
-              type="checkbox"
-              :value="c"
-              v-model="selectedCategories"
-              @change="page = 1"
-            />
-            {{ c }}
-          </label>
-        </div>
-      </div>
-
-      <!-- Phần 3: Lọc bổ sung (khoảng giá) -->
-      <div class="side-block">
-        <h4>Lọc nâng cao</h4>
-        <label>
-          Giá từ:
-          <input type="number" v-model.number="priceMin" min="0" />
-        </label>
-        <label>
-          đến:
-          <input type="number" v-model.number="priceMax" min="0" />
-        </label>
-        <div style="margin-top:8px;">
-          <button class="btn" @click="resetFilters">Đặt lại</button>
-        </div>
-      </div>
-    </aside>
+    <!-- TRADE Tab -->
+    <div v-if="activeTab === 'trade'">
+      <p class="text-gray-400">TRADE tab is empty for now.</p>
+    </div>
   </div>
 </template>
 
-<script>
-export default {
-name: 'store',
-  data() {
-    return {
-      // mẫu sản phẩm (thay bằng fetch API khi cần)
-      products: [
-        { id: 1, name: "Giày A", category: "Nam", price: 450000, image: "https://via.placeholder.com/220x150" },
-        { id: 2, name: "Giày B", category: "Nữ", price: 350000, image: "https://via.placeholder.com/220x150" },
-        { id: 3, name: "Giày C", category: "Trẻ em", price: 200000, image: "https://via.placeholder.com/220x150" },
-        { id: 4, name: "Giày D", category: "Nam", price: 550000, image: "https://via.placeholder.com/220x150" },
-        { id: 5, name: "Giày E", category: "Nữ", price: 300000, image: "https://via.placeholder.com/220x150" },
-        // ... thêm sản phẩm mẫu
-      ],
-      q: "",
-      selectedCategories: [],
-      priceMin: null,
-      priceMax: null,
-      sortBy: "",
-      page: 1,
-    };
-  },
-  computed: {
-    categories() {
-      // lấy danh sách category duy nhất từ products
-      const set = new Set(this.products.map((p) => p.category));
-      return Array.from(set);
-    },
-    filteredProducts() {
-      let res = this.products.slice();
+<script setup lang="ts">
+import { ref } from 'vue'
 
-      // tìm kiếm theo tên
-      if (this.q && this.q.trim()) {
-        const s = this.q.trim().toLowerCase();
-        res = res.filter((p) => p.name.toLowerCase().includes(s));
-      }
+interface Item {
+  id: number
+  name: string
+  type: string
+  price: number
+  image: string
+  rarity: string
+}
 
-      // lọc theo category (nếu có chọn)
-      if (this.selectedCategories.length) {
-        res = res.filter((p) => this.selectedCategories.includes(p.category));
-      }
+const activeTab = ref('market')
 
-      // lọc theo giá
-      if (this.priceMin != null && this.priceMin !== "") {
-        res = res.filter((p) => p.price >= this.priceMin);
-      }
-      if (this.priceMax != null && this.priceMax !== "") {
-        res = res.filter((p) => p.price <= this.priceMax);
-      }
+const items = ref<Item[]>([
+  { id: 1, name: 'Sword of Valor', type: 'weapon', price: 100, image: '/images/sword.png', rarity: 'Rare' },
+  { id: 2, name: 'Steel Armor', type: 'armor', price: 200, image: '/images/armor.png', rarity: 'Epic' },
+  { id: 3, name: 'Healing Ring', type: 'accessory', price: 50, image: '/images/ring.png', rarity: 'Common' },
+  { id: 4, name: 'Bow of Accuracy', type: 'weapon', price: 150, image: '/images/bow.png', rarity: 'Epic' },
+  { id: 5, name: 'Magic Cloak', type: 'armor', price: 120, image: '/images/cloak.png', rarity: 'Rare' },
+  { id: 6, name: 'Amulet of Power', type: 'accessory', price: 80, image: '/images/amulet.png', rarity: 'Rare' },
+])
 
-      // sắp xếp
-      if (this.sortBy === "price-asc") {
-        res.sort((a, b) => a.price - b.price);
-      } else if (this.sortBy === "price-desc") {
-        res.sort((a, b) => b.price - a.price);
-      } else if (this.sortBy === "name-asc") {
-        res.sort((a, b) => a.name.localeCompare(b.name));
-      }
+const filterForm = ref({
+  search: '',
+  type: '',
+  maxPrice: null as number | null,
+})
 
-      return res;
-    },
-  },
-  methods: {
-    formatPrice(v) {
-      return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(v);
-    },
-    resetFilters() {
-      this.q = "";
-      this.selectedCategories = [];
-      this.priceMin = null;
-      this.priceMax = null;
-      this.sortBy = "";
-    },
-  },
-};
+const filteredItems = ref([...items.value])
+
+function applyFilter() {
+  filteredItems.value = items.value.filter(item => {
+    const matchesSearch = item.name.toLowerCase().includes(filterForm.value.search.toLowerCase())
+    const matchesType = filterForm.value.type ? item.type === filterForm.value.type : true
+    const matchesPrice = filterForm.value.maxPrice != null ? item.price <= filterForm.value.maxPrice : true
+    return matchesSearch && matchesType && matchesPrice
+  })
+}
 </script>
 
 <style scoped>
-/* Layout container: tách 7 : 3 */
-.container {
-  display: grid;
-  grid-template-columns: 7fr 3fr;
-  gap: 20px;
-  align-items: start;
-  padding: 16px;
-  box-sizing: border-box;
+/* Tabs */
+nav button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-weight:600;
+  transition:0.2s;
+}
+.tab-active {
+  background:#10b981;
+  color:white;
+  box-shadow:0 4px 10px rgba(0,0,0,0.4);
+}
+.tab-inactive {
+  background:#374151;
+  color:#d1d5db;
+}
+.tab-inactive:hover {
+  background:#4b5563;
+  color:white;
+  box-shadow:0 2px 6px rgba(0,0,0,0.3);
 }
 
-/* PRODUCTS (7 phần) */
-.products {
-  background: #fff;
-  padding: 12px;
-  border-radius: 8px;
-  box-shadow: 0 0 0 rgba(0,0,0,0); /* nếu muốn shadow thay đổi */
-}
-
-.products-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.product-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 12px;
-}
-
+/* Grid sản phẩm */
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
 .product-card {
-  border: 1px solid #eee;
-  border-radius: 8px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: #fafafa;
+  background:#1f2937; border-radius:0.5rem; overflow:hidden; cursor:pointer; transition:all 0.3s ease; text-align:center; position:relative; border:2px solid transparent;
 }
+.product-card:hover { background:#111827; transform:translateY(-5px); box-shadow:0 6px 20px rgba(0,0,0,0.6); }
+.product-card.weapon { border-color:#3b82f6; }
+.product-card.armor { border-color:#f59e0b; }
+.product-card.accessory { border-color:#a78bfa; }
 
-.thumb {
-  width: 100%;
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: #f3f3f3;
-}
+.product-img { width:100%; height:140px; object-fit:contain; margin-bottom:0.5rem; }
+.product-card h3 { font-weight:600; margin-bottom:0.25rem; color:#f9fafb; font-size:1rem; }
+.product-card p { color:#d1d5db; font-size:0.875rem; margin:0.15rem 0; }
 
-.thumb img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: cover;
-}
+/* Badge rarity */
+.badge { position:absolute; top:0.5rem; right:0.5rem; font-size:0.75rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:0.25rem; }
+.product-card.weapon .badge { background:#3b82f6; color:white; }
+.product-card.armor .badge { background:#f59e0b; color:#111827; }
+.product-card.accessory .badge { background:#a78bfa; color:white; }
 
-.info {
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.name {
-  margin: 0;
-  font-size: 14px;
-}
-
-.category {
-  margin: 0;
-  font-size: 12px;
-  color: #666;
-}
-
-.price {
-  font-weight: 700;
-}
-
-.btn {
-  margin-top: auto;
-  padding: 6px 8px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  background: #1976d2;
-  color: #fff;
-}
-
-/* SIDEBAR (3 phần) */
-.sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.side-block {
-  background: #fff;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid #eee;
-}
-
-.side-block h4 {
-  margin: 0 0 8px 0;
-  font-size: 15px;
-}
-
-.side-block input[type="text"],
-.side-block input[type="number"],
-.side-block select {
-  width: 100%;
-  padding: 8px;
-  box-sizing: border-box;
-  margin-top: 6px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-}
-
-/* categories list */
-.categories {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 160px;
-  overflow: auto;
-}
-
-/* Responsive: nhỏ màn hình -> stack theo cột */
-@media (max-width: 900px) {
-  .container {
-    grid-template-columns: 1fr;
-  }
-}
+/* Responsive */
+@media (max-width:1024px){.grid{grid-template-columns:repeat(3,1fr);}}
+@media (max-width:768px){.grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:480px){.grid{grid-template-columns:repeat(1,1fr);}}
 </style>

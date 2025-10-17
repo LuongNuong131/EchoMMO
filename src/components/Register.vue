@@ -1,208 +1,215 @@
 <template>
-  <div class="register-container">
-    <form class="register-form" @submit.prevent="handleRegister">
-      <h2>🆕 Đăng ký tài khoản</h2>
+  <div class="auth-page">
+    <div class="ring">
+      <i style="--clr:#00ff0a;"></i>
+      <i style="--clr:#ff0057;"></i>
+      <i style="--clr:#fffd44;"></i>
 
-      <div class="form-group">
-        <label for="username">👤 Tên đăng nhập</label>
-        <input v-model="username" type="text" id="username" placeholder="Tên đăng nhập" required />
+      <div class="register">
+        <h2>Đăng Ký</h2>
+
+        <div class="inputBx">
+          <input v-model="user.username" type="text" placeholder="Tên đăng nhập" />
+        </div>
+
+        <div class="inputBx">
+          <input v-model="user.email" type="email" placeholder="Email" />
+        </div>
+
+        <div class="inputBx">
+          <input v-model="user.password" type="password" placeholder="Mật khẩu" />
+        </div>
+
+        <div class="inputBx">
+          <input v-model="user.confirm" type="password" placeholder="Xác nhận mật khẩu" />
+        </div>
+
+        <div class="inputBx">
+          <button class="btn-submit" @click="dangKy">Đăng Ký</button>
+        </div>
+
+        <div class="links">
+          <router-link to="/login">Đã có tài khoản? Đăng nhập</router-link>
+        </div>
       </div>
-
-      <div class="form-group">
-        <label for="email">📧 Email</label>
-        <input v-model="email" type="email" id="email" placeholder="Email" required />
-      </div>
-
-      <div class="form-group">
-        <label for="password">🔒 Mật khẩu</label>
-        <input v-model="password" type="password" id="password" placeholder="Mật khẩu" required />
-      </div>
-
-      <div class="form-group">
-        <label for="confirmPassword">🔁 Xác nhận mật khẩu</label>
-        <input v-model="confirmPassword" type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu" required />
-      </div>
-
-      <button type="submit">✅ Tạo tài khoản</button>
-
-      <div class="extra-links">
-        <a href="/login">🔙 Quay lại đăng nhập</a>
-      </div>
-       <div class="social-login">
-  <button type="button" class="fb-btn" @click="loginWithFacebook">
-    🔵 Đăng nhập bằng Facebook
-  </button>
-  <button type="button" class="google-btn" @click="loginWithGoogle">
-    🔴 Đăng nhập bằng Google
-  </button>
     </div>
-    </form>
   </div>
 </template>
 
-<script>
+<script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
-export default {
-  setup () {
-    const username = ref('')
-    const email = ref('')
-    const password = ref('')
-    const confirmPassword = ref('')
+const user = ref({
+  username: '',
+  email: '',
+  password: '',
+  confirm: ''
+})
 
-    const handleRegister = () => {
-      if (password.value !== confirmPassword.value) {
-        alert('❗ Mật khẩu xác nhận không khớp!')
-        return
-      }
-
-      console.log('Đăng ký với:', {
-        username: username.value,
-        email: email.value,
-        password: password.value
-      })
-
-      // TODO: Gọi API đăng ký tài khoản
-    }
-
-    const loginWithFacebook = () => {
-      console.log('🔵 Đăng nhập bằng Facebook')
-      // TODO: Thêm OAuth hoặc chuyển hướng tới Facebook Login
-    }
-
-    const loginWithGoogle = () => {
-      console.log('🔴 Đăng nhập bằng Google')
-      // TODO: Thêm OAuth hoặc chuyển hướng tới Google Login
-    }
-
-    return {
-      username,
-      email,
-      password,
-      confirmPassword,
-      handleRegister,
-      loginWithFacebook,
-      loginWithGoogle
-    }
+function dangKy() {
+  if (!user.value.username || !user.value.email || !user.value.password || !user.value.confirm) {
+    alert('Vui lòng điền đầy đủ thông tin!')
+    return
   }
+  if (user.value.password !== user.value.confirm) {
+    alert('Mật khẩu xác nhận không khớp!')
+    return
+  }
+
+  const users = JSON.parse(localStorage.getItem('users')) || []
+  if (users.some(u => u.username === user.value.username)) {
+    alert('Tên đăng nhập đã tồn tại!')
+    return
+  }
+  if (users.some(u => u.email === user.value.email)) {
+    alert('Email đã được sử dụng!')
+    return
+  }
+
+  users.push({
+    username: user.value.username,
+    email: user.value.email,
+    password: user.value.password
+  })
+
+  localStorage.setItem('users', JSON.stringify(users))
+
+  // nếu trước đây bạn có key 'user' gây nhầm lẫn, xóa luôn
+  localStorage.removeItem('user') 
+
+  alert('Đăng ký thành công! Hãy đăng nhập.')
+  router.push('/login')
 }
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300&display=swap");
 
-.register-container {
+.auth-page {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
-  background: repeating-linear-gradient(45deg, #1a1a1a, #1a1a1a 10px, #2c2c2c 10px, #2c2c2c 20px);
-  font-family: 'Press Start 2P', cursive;
+  min-height: 100vh;
+  width: 100%;
+  background: #111;
+  overflow: hidden;
 }
 
-.register-form {
-  background: #222;
-  border: 4px solid #e67e22;
-  box-shadow: 0 0 0 4px #fff, 0 0 15px #e67e22;
-  padding: 2rem;
-  width: 360px;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Quicksand", sans-serif;
+}
+
+.ring {
+  position: relative;
+  width: 500px;
+  height: 500px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ring i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #fff;
+  transition: 0.5s;
+}
+.ring i:nth-child(1) {
+  border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%;
+  animation: animate 6s linear infinite;
+}
+.ring i:nth-child(2) {
+  border-radius: 41% 44% 56% 59%/38% 62% 63% 37%;
+  animation: animate 4s linear infinite;
+}
+.ring i:nth-child(3) {
+  border-radius: 41% 44% 56% 59%/38% 62% 63% 37%;
+  animation: animate2 10s linear infinite;
+}
+.ring:hover i {
+  border: 6px solid var(--clr);
+  filter: drop-shadow(0 0 20px var(--clr));
+}
+@keyframes animate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes animate2 {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.register {
+  position: absolute;
+  width: 320px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.register h2 {
+  font-size: 2em;
   color: #fff;
+}
+
+.register .inputBx {
+  position: relative;
+  width: 100%;
+}
+
+.register .inputBx input {
+  position: relative;
+  width: 100%;
+  padding: 10px 20px;
+  background: transparent;
+  border: 2px solid #fff;
+  border-radius: 40px;
+  font-size: 1.1em;
+  color: #fff;
+  outline: none;
+  transition: 0.3s;
+}
+
+.register .inputBx input[type="submit"] {
+  background: linear-gradient(45deg, #ff357a, #fff172);
+  border: none;
+  color: #111;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.register .inputBx input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.links {
+  width: 100%;
   text-align: center;
 }
 
-.register-form h2 {
-  font-size: 1rem;
-  color: #f1c40f;
-  margin-bottom: 1.5rem;
-}
-
-.form-group {
-  margin-bottom: 1rem;
-  text-align: left;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-size: 0.75rem;
-  color: #ecf0f1;
-}
-
-.form-group input {
-  width: 100%;
-  padding: 0.6rem;
-  background: #000;
-  border: 2px solid #e67e22;
-  color: #f1c40f;
-  font-size: 0.75rem;
-  font-family: inherit;
-  outline: none;
-}
-
-button {
-  width: 100%;
-  margin-top: 1rem;
-  background: #e67e22;
+.links a {
   color: #fff;
-  border: 2px solid #d35400;
-  padding: 0.75rem;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 0.8rem;
-  transition: background 0.2s ease;
-}
-
-button:hover {
-  background: #d35400;
-}
-
-.extra-links {
-  margin-top: 1rem;
-  font-size: 0.6rem;
-}
-
-.extra-links a {
-  color: #1abc9c;
   text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s;
 }
 
-.extra-links a:hover {
-  text-decoration: underline;
+.links a:hover {
+  color: #ff357a;
 }
-.social-login {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.fb-btn,
-.google-btn {
-  font-family: inherit;
-  font-size: 0.7rem;
-  padding: 0.6rem;
-  border: 2px solid;
-  color: #fff;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-.fb-btn {
-  background-color: #3b5998;
-  border-color: #3b5998;
-}
-
-.fb-btn:hover {
-  background-color: #2d4373;
-}
-
-.google-btn {
-  background-color: #db4437;
-  border-color: #db4437;
-}
-
-.google-btn:hover {
-  background-color: #b23121;
-}
-
 </style>

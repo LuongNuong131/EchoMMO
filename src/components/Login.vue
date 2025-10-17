@@ -1,189 +1,183 @@
 <template>
-  <div class="login-container">
-    <form class="login-form" @submit.prevent="handleLogin">
-      <h2>🎮 Game Login</h2>
+  <div class="auth-page">
+    <div class="ring">
+      <i style="--clr:#00ff0a;"></i>
+      <i style="--clr:#ff0057;"></i>
+      <i style="--clr:#fffd44;"></i>
+      <div class="login">
+        <h2>Đăng Nhập</h2>
+        <div class="inputBx">
+          <input v-model="username" type="text" placeholder="Tên đăng nhập" />
+        </div>
 
-      <div class="form-group">
-        <label for="username">👤 Tên đăng nhập</label>
-        <input v-model="username" type="text" id="username" placeholder="Nhập tên" required />
+        <div class="inputBx">
+          <input v-model="password" type="password" placeholder="Mật khẩu" />
+        </div>
+        <div class="inputBx">
+          <input type="submit" value="Đăng Nhập" @click="dangNhap" />
+        </div>
+        <div class="links">
+          <a href="#">Quên Mật Khẩu</a>
+          <a href="Register">Đăng Ký</a>
+        </div>
       </div>
-
-      <div class="form-group">
-        <label for="password">🔒 Mật khẩu</label>
-        <input v-model="password" type="password" id="password" placeholder="Mật khẩu" required />
-      </div>
-
-      <button type="submit">🚪 Vào Game</button>
-
-      <div class="extra-links">
-        <a href="/forgot-password">❓ Quên mật khẩu</a>
-        <a href="/register">🆕 Tạo tài khoản</a>
-      </div>
-      <div class="social-login">
-  <button type="button" class="fb-btn" @click="loginWithFacebook">
-    🔵 Đăng nhập bằng Facebook
-  </button>
-  <button type="button" class="google-btn" @click="loginWithGoogle">
-    🔴 Đăng nhập bằng Google
-  </button>
-</div>
-
-    </form>
+    </div>
   </div>
 </template>
 
-<script>
+<script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 
-export default {
-  setup () {
-    const username = ref('')
-    const password = ref('')
+const router = useRouter()
+const username = ref('')
+const password = ref('')
 
-    const handleLogin = () => {
-      console.log('Đăng nhập với:', username.value, password.value)
-      // TODO: Gọi API xác thực
-    }
+function dangNhap() {
+  // Lấy danh sách tất cả user đã đăng ký
+  const users = JSON.parse(localStorage.getItem('users')) || []
 
-    const loginWithFacebook = () => {
-      console.log('Đăng nhập bằng Facebook')
-      // TODO: Gọi OAuth2 hoặc Firebase
-    }
+  if (users.length === 0) {
+    alert('Chưa có tài khoản nào! Vui lòng đăng ký trước.')
+    return
+  }
 
-    const loginWithGoogle = () => {
-      console.log('Đăng nhập bằng Google')
-      // TODO: Gọi OAuth2 hoặc Firebase
-    }
+  // Kiểm tra xem username & password có khớp user nào không
+  const user = users.find(
+    (u) => u.username === username.value && u.password === password.value
+  )
 
-    return {
-      username,
-      password,
-      handleLogin,
-      loginWithFacebook,
-      loginWithGoogle
-    }
+  if (user) {
+    // Lưu token giả và user hiện tại
+    localStorage.setItem('token', 'fake-jwt-token')
+    localStorage.setItem('currentUser', JSON.stringify(user))
+
+    alert('Đăng nhập thành công!')
+    router.push('/')
+  } else {
+    alert('Sai tên đăng nhập hoặc mật khẩu!')
   }
 }
 </script>
 
-<style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
-.login-container {
+
+<style scoped>
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300&display=swap");
+
+.auth-page {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
-  background: repeating-linear-gradient(45deg, #1a1a1a, #1a1a1a 10px, #2c2c2c 10px, #2c2c2c 20px);
-  font-family: 'Press Start 2P', cursive;
-}
-
-.login-form {
-  background: #222;
-  border: 4px solid #f39c12;
-  box-shadow: 0 0 0 4px #fff, 0 0 15px #f39c12;
-  padding: 2rem;
-  width: 360px;
-  border-radius: 0;
-  color: #fff;
-  text-align: center;
-}
-
-.login-form h2 {
-  font-size: 1rem;
-  color: #f1c40f;
-  margin-bottom: 1.5rem;
-}
-
-.form-group {
-  margin-bottom: 1rem;
-  text-align: left;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-size: 0.75rem;
-  color: #ecf0f1;
-}
-
-.form-group input {
+  min-height: 100vh;
   width: 100%;
-  padding: 0.6rem;
-  background: #000;
-  border: 2px solid #f39c12;
-  color: #f1c40f;
-  font-size: 0.75rem;
-  font-family: inherit;
+  background: #111;
+  overflow: hidden;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Quicksand", sans-serif;
+}
+
+.ring {
+  position: relative;
+  width: 500px;
+  height: 500px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ring i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #fff;
+  transition: 0.5s;
+}
+.ring i:nth-child(1) {
+  border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%;
+  animation: animate 6s linear infinite;
+}
+.ring i:nth-child(2) {
+  border-radius: 41% 44% 56% 59%/38% 62% 63% 37%;
+  animation: animate 4s linear infinite;
+}
+.ring i:nth-child(3) {
+  border-radius: 41% 44% 56% 59%/38% 62% 63% 37%;
+  animation: animate2 10s linear infinite;
+}
+.ring:hover i {
+  border: 6px solid var(--clr);
+  filter: drop-shadow(0 0 20px var(--clr));
+}
+@keyframes animate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes animate2 {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+.login {
+  position: absolute;
+  width: 300px;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 20px;
+}
+.login h2 {
+  font-size: 2em;
+  color: #fff;
+}
+.login .inputBx {
+  position: relative;
+  width: 100%;
+}
+.login .inputBx input {
+  position: relative;
+  width: 100%;
+  padding: 12px 20px;
+  background: transparent;
+  border: 2px solid #fff;
+  border-radius: 40px;
+  font-size: 1.2em;
+  color: #fff;
+  box-shadow: none;
   outline: none;
 }
-
-button {
+.login .inputBx input[type="submit"] {
   width: 100%;
-  margin-top: 1rem;
-  background: #27ae60;
-  color: #fff;
-  border: 2px solid #2ecc71;
-  padding: 0.75rem;
+  background: linear-gradient(45deg, #ff357a, #fff172);
+  border: none;
   cursor: pointer;
-  font-family: inherit;
-  font-size: 0.8rem;
-  transition: background 0.2s ease;
 }
-
-button:hover {
-  background: #2ecc71;
+.login .inputBx input::placeholder {
+  color: rgba(255, 255, 255, 0.75);
 }
-
-.extra-links {
+.login .links {
+  position: relative;
+  width: 100%;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin-top: 1rem;
-  font-size: 0.6rem;
+  padding: 0 20px;
 }
-
-.extra-links a {
-  color: #1abc9c;
+.login .links a {
+  color: #fff;
   text-decoration: none;
 }
-
-.extra-links a:hover {
-  text-decoration: underline;
-}
-.social-login {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.fb-btn,
-.google-btn {
-  font-family: inherit;
-  font-size: 0.7rem;
-  padding: 0.6rem;
-  border: 2px solid;
-  color: #fff;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-.fb-btn {
-  background-color: #3b5998;
-  border-color: #3b5998;
-}
-
-.fb-btn:hover {
-  background-color: #2d4373;
-}
-
-.google-btn {
-  background-color: #db4437;
-  border-color: #db4437;
-}
-
-.google-btn:hover {
-  background-color: #b23121;
-}
-
 </style>
